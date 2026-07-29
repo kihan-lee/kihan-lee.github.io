@@ -35,5 +35,31 @@ const {
         <Footer />
       </div>
     </div>
+
+    <script>
+      // Add a copy button to every code block.
+      document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+        const button = document.createElement("button");
+        button.className = "copy-code";
+        button.type = "button";
+        button.textContent = "복사";
+        button.setAttribute("aria-label", "코드 복사");
+        button.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.innerText ?? "";
+          try {
+            await navigator.clipboard.writeText(code);
+          } catch {
+            return;
+          }
+          button.textContent = "복사됨";
+          button.classList.add("copied");
+          setTimeout(() => {
+            button.textContent = "복사";
+            button.classList.remove("copied");
+          }, 1500);
+        });
+        pre.appendChild(button);
+      });
+    </script>
   </body>
 </html>

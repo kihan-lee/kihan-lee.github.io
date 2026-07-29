@@ -770,7 +770,42 @@ a.tag:hover {
     margin: 0.5em 0;
 }
 
+/* Figures: white backing keeps transparent plots (matplotlib 등) readable in dark mode */
+
 .prose img {
+    display: block;
+    margin-inline: auto;
+    border: 1px solid var(--rule-soft);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+/* Caption: italic line right below an image (`![...]()` 다음 줄에 `*캡션*`) */
+
+.prose img + em {
+    display: block;
+    margin-top: 0.6rem;
+    font-style: normal;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* Embeds (W&B reports, YouTube 등) */
+
+.prose iframe {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--rule-soft);
+    border-radius: 8px;
+    background: var(--code-bg);
+    margin: 1.5em 0;
+}
+
+.prose video {
+    display: block;
+    max-width: 100%;
+    margin: 1.5em auto;
     border: 1px solid var(--rule-soft);
     border-radius: 8px;
 }
@@ -809,6 +844,7 @@ a.tag:hover {
 }
 
 .prose pre {
+    position: relative;
     padding: 1rem 1.2rem;
     overflow-x: auto;
     border: 1px solid var(--rule-soft);
@@ -823,6 +859,44 @@ a.tag:hover {
     padding: 0;
     font-size: inherit;
     border-radius: 0;
+}
+
+.copy-code {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    line-height: 1;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.35em 0.7em;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.prose pre:hover .copy-code,
+.copy-code:focus-visible,
+.copy-code.copied {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .copy-code {
+        opacity: 1;
+    }
+}
+
+.copy-code:hover {
+    color: var(--ink);
+    border-color: var(--muted);
+}
+
+.copy-code.copied {
+    color: var(--accent);
+    border-color: var(--accent);
 }
 
 .prose .katex-display {
