@@ -5,7 +5,6 @@ export const NAV = [
     { href: '/', label: 'About' },
     { href: '/blog', label: 'Blog' },
     { href: '/projects', label: 'Projects' },
-    { href: '/cv', label: 'CV' },
 ];
 
 export const PROFILE = {
