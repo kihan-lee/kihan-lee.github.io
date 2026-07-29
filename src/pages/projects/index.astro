@@ -1,61 +1,52 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
+import { PROFILE } from "../../consts";
 
 const projects = (await getCollection("projects")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 ---
 
-<BaseLayout title="Projects | Kihan Lee" description="A collection of my recent projects and work in AI. " showSidebar={true}>
-  <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-gray-100">
-    Projects
-  </h1>
+<BaseLayout
+    title={`Projects - ${PROFILE.nameEn}`}
+    description="진행했거나 진행 중인 프로젝트"
+>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-desc">진행했거나 진행 중인 프로젝트입니다.</p>
 
-  <p class="text-gray-700 dark:text-gray-300 mb-12">
-    A selection of projects I've worked on.
-  </p>
+    {projects.length === 0 && <p class="empty">아직 올린 프로젝트가 없습니다.</p>}
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-    {
-      projects.map((project) => (
-        <a href={`/projects/${project.id}`} class="group block no-underline outline-none">
-          <div class="h-full rounded-2xl overflow-hidden bg-white dark:bg-slate-900/40 border border-gray-200/60 dark:border-slate-800/60 hover:border-[var(--accent-color)]/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[var(--accent-color)]/10">
-            <div class="overflow-hidden">
-              {project.data.heroImage ? (
-                <img
-                  src={project.data.heroImage}
-                  alt={project.data.title}
-                  class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div class="w-full h-48 bg-gray-50 dark:bg-slate-800/50 flex items-center justify-center transition-transform duration-500 group-hover:scale-105">
-                  <span class="text-gray-400 dark:text-gray-500 text-sm font-medium tracking-wide">
-                    No image available
-                  </span>
-                </div>
-              )}
-            </div>
-            <div class="p-6">
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-[var(--accent-color)] transition-colors mb-2">
-                {project.data.title}
-              </h2>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
-                {project.data.description}
-              </p>
-              {project.data.categories && project.data.categories.length > 0 && (
-                <div class="flex flex-wrap gap-2">
-                  {project.data.categories.map((category) => (
-                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs rounded-md">
-                      {category}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </a>
-      ))
-    }
-  </div>
+    <ul class="post-list">
+        {
+            projects.map((project) => (
+                <li>
+                    <h3 class="post-title">
+                        <a href={`/projects/${project.id}/`}>
+                            {project.data.title}
+                        </a>
+                    </h3>
+                    <p class="post-desc">{project.data.description}</p>
+                    <div class="post-meta-row">
+                        <time datetime={project.data.pubDate.toISOString()}>
+                            {project.data.pubDate.toISOString().slice(0, 10)}
+                        </time>
+                        {project.data.categories &&
+                            project.data.categories.length > 0 && (
+                                <>
+                                    <span class="dot" aria-hidden="true">
+                                        &middot;
+                                    </span>
+                                    <span class="tag-row">
+                                        {project.data.categories.map((c) => (
+                                            <span class="tag">{c}</span>
+                                        ))}
+                                    </span>
+                                </>
+                            )}
+                    </div>
+                </li>
+            ))
+        }
+    </ul>
 </BaseLayout>

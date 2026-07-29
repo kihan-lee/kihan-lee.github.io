@@ -2,42 +2,34 @@
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import Sidebar from "../components/Sidebar.astro";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 
 interface Props {
   title?: string;
-  description? : string;
+  description?: string;
   image?: string;
-  showSidebar?: boolean;
+  type?: "website" | "article";
 }
 
 const {
-  title = "Kihan Lee - Portfolio",
-  description = "Personal portfolio and blog of Kihan Lee",
+  title = SITE_TITLE,
+  description = SITE_DESCRIPTION,
   image,
-  showSidebar = false,
+  type,
 } = Astro.props;
 ---
 
-<html lang="en">
+<html lang="ko">
   <head>
-    <BaseHead title={title} description={description} image={image} />
+    <BaseHead title={title} description={description} image={image} type={type} />
   </head>
-  <body
-    class="transition-colors duration-300 min-h-screen flex flex-col"
-  >
+  <body>
     <Header />
-
-    <div class="flex-grow w-full max-w-7xl mx-auto px-4 md:px-8 py-8 lg:py-12">
-      <div class="flex flex-col lg:flex-row gap-12 lg:gap-20">
-        <main class="flex-grow w-full min-w-0">
-          <slot />
-        </main>
-        
-        {showSidebar && <Sidebar />}
+    <main class="page">
+      <div class="wrap">
+        <slot />
       </div>
-    </div>
-
+    </main>
     <Footer />
   </body>
 </html>

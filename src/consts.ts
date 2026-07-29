@@ -1,14 +1,18 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
-
 export const SITE_TITLE = 'Kihan Lee';
-export const SITE_DESCRIPTION = 'Personal website and blog';
+export const SITE_DESCRIPTION = '이기한(Kihan Lee)의 연구 노트와 블로그';
+
+export const NAV = [
+    { href: '/', label: 'About' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/projects', label: 'Projects' },
+    { href: '/cv', label: 'CV' },
+];
 
 export const PROFILE = {
-    name: 'Kihan Lee',
+    name: '이기한',
+    nameEn: 'Kihan Lee',
     title: 'AI Researcher',
-    avatar: '/profile.jpg', // Place your image in public/profile.jpg and change this to '/profile.jpg' (Recommended: 400x400px or higher)
-    bio: 'AI Researcher specializing in generative agents and code intelligence.',
+    avatar: '/profile.jpg',
     about: `안녕하세요, 이기한입니다.`,
     links: {
         email: 'woonkirov@gmail.com',

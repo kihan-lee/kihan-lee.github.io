@@ -1,73 +1,115 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import type { MarkdownHeading } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+import { SITE_DESCRIPTION, PROFILE } from "../consts";
+import { readingTime } from "../utils/readingTime";
 
-type Props = CollectionEntry<"blog">["data"];
+interface Props {
+    post: CollectionEntry<"blog">;
+    headings: MarkdownHeading[];
+    prev?: CollectionEntry<"blog">;
+    next?: CollectionEntry<"blog">;
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { post, headings, prev, next } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags } = post.data;
+
+const minutes = readingTime(post.body ?? "");
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description: description ?? SITE_DESCRIPTION,
+    datePublished: pubDate.toISOString(),
+    ...(updatedDate && { dateModified: updatedDate.toISOString() }),
+    author: {
+        "@type": "Person",
+        name: PROFILE.nameEn,
+        url: Astro.site?.toString(),
+    },
+    url: new URL(Astro.url.pathname, Astro.site).toString(),
+};
 ---
 
-<BaseLayout title={title} description={description} image={heroImage}>
-    <article class="max-w-3xl mx-auto w-full mt-12 mb-20">
-        {
-            heroImage && (
-                <div class="relative group mb-12">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-[var(--accent-color)] to-purple-400 opacity-10 blur-2xl rounded-3xl group-hover:opacity-20 transition-opacity duration-500"></div>
-                    <img
-                        src={heroImage}
-                        alt=""
-                        class="relative w-full h-auto rounded-3xl shadow-xl shadow-[var(--accent-color)]/5 border border-black/5 dark:border-white/5"
-                    />
-                </div>
-            )
-        }
-        
-        <div class="flex flex-col mb-10">
-            <h1
-                class="text-4xl md:text-5xl font-extrabold tracking-tight mb-6 text-gray-900 dark:text-gray-50 leading-tight"
-            >
-                {title}
-            </h1>
-            
-            <div class="flex items-center gap-3 text-sm font-medium">
-                <div class="px-3 py-1 bg-[var(--accent-color)]/10 text-[var(--accent-color)] rounded-full font-mono">
-                    <time datetime={pubDate.toISOString()}>
-                        {
-                            pubDate.toLocaleDateString("en-us", {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                            })
-                        }
-                    </time>
-                </div>
+<BaseLayout
+    title={`${title} - ${PROFILE.nameEn}`}
+    description={description ?? SITE_DESCRIPTION}
+    image={heroImage}
+    type="article"
+>
+    <article>
+        <header class="post-header">
+            <h1>{title}</h1>
+            <p class="post-meta-row">
+                <time datetime={pubDate.toISOString()}>
+                    {pubDate.toISOString().slice(0, 10)}
+                </time>
                 {
                     updatedDate && (
-                        <div class="text-gray-400 dark:text-gray-500 italic">
-                            (Updated:{" "}
-                            {updatedDate.toLocaleDateString("en-us", {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                            })}
-                            )
-                        </div>
+                        <span>
+                            (수정: {updatedDate.toISOString().slice(0, 10)})
+                        </span>
                     )
                 }
-            </div>
-        </div>
+                <span class="dot" aria-hidden="true">&middot;</span>
+                <span>{minutes}분</span>
+            </p>
+            {
+                tags && tags.length > 0 && (
+                    <div class="tag-row">
+                        {tags.map((tag) => (
+                            <a class="tag" href={`/tags/${tag}/`}>
+                                {tag}
+                            </a>
+                        ))}
+                    </div>
+                )
+            }
+        </header>
 
-        <div
-            class="prose dark:prose-invert prose-lg max-w-none prose-p:leading-relaxed prose-headings:font-bold prose-a:text-[var(--accent-color)] hover:prose-a:text-[var(--hover-color)] prose-img:rounded-2xl"
-        >
+        {heroImage && <img class="hero" src={heroImage} alt="" />}
+
+        {
+            toc.length >= 3 && (
+                <details class="toc" open>
+                    <summary>목차</summary>
+                    <ol>
+                        {toc.map((h) => (
+                            <li class={`depth-${h.depth}`}>
+                                <a href={`#${h.slug}`}>{h.text}</a>
+                            </li>
+                        ))}
+                    </ol>
+                </details>
+            )
+        }
+
+        <div class="prose">
             <slot />
         </div>
-        
-        <div class="mt-20 pt-10 border-t border-gray-100 dark:border-slate-800">
-            <a href="/blog" class="inline-flex items-center gap-2 text-gray-500 hover:text-[var(--accent-color)] font-medium transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                Back to Blog
-            </a>
-        </div>
     </article>
+
+    {
+        (prev || next) && (
+            <nav class="post-nav" aria-label="이전/다음 글">
+                {prev && (
+                    <a class="prev" href={`/blog/${prev.id}/`}>
+                        <span class="post-nav-label">&larr; 이전 글</span>
+                        <span class="post-nav-title">{prev.data.title}</span>
+                    </a>
+                )}
+                {next && (
+                    <a class="next" href={`/blog/${next.id}/`}>
+                        <span class="post-nav-label">다음 글 &rarr;</span>
+                        <span class="post-nav-title">{next.data.title}</span>
+                    </a>
+                )}
+            </nav>
+        )
+    }
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </BaseLayout>

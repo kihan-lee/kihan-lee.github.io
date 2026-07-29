@@ -3,17 +3,24 @@ import { getCollection, render } from "astro:content";
 import BlogPost from "../../layouts/BlogPost.astro";
 
 export async function getStaticPaths() {
-    const posts = await getCollection("blog");
-    return posts.map((post) => ({
+    const posts = (await getCollection("blog")).sort(
+        (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+    );
+    return posts.map((post, i) => ({
         params: { id: post.id },
-        props: { post },
+        props: {
+            post,
+            // Sorted newest-first: i+1 is the older post, i-1 the newer one.
+            prev: posts[i + 1],
+            next: posts[i - 1],
+        },
     }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost post={post} headings={headings} prev={prev} next={next}>
     <Content />
 </BlogPost>

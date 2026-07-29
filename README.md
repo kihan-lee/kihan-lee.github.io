@@ -1,43 +1,26 @@
-# Astro Starter Kit: Minimal
+# kihan-lee.github.io
+
+개인 홈페이지와 블로그. https://kihan-lee.github.io
+
+Astro로 만들었고, 글은 Obsidian vault에서 `publish: true`가 붙은 노트를
+`scripts/sync-vault.mjs`가 `src/content/blog`로 동기화한다.
+`VAULT_PATH`는 `.env.local`에 설정한다.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev      # localhost:4321
+npm run build    # dist/ 생성 (sync-vault 선행 실행)
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+main에 푸시하면 GitHub Actions(deploy.yaml)가 빌드해서 배포한다.
 
-## 🚀 Project Structure
+## 구조
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- 폰트: NanumSquare ac 셀프호스팅(`public/fonts/*.woff2`, 라틴 + 한글 서브셋).
+  원본 TTF를 fonttools(pyftsubset)로 변환했다.
+- 스타일: `src/styles/global.css` 단일 파일, CSS 커스텀 프로퍼티 기반
+  라이트/다크 테마(수동 토글 + 시스템 설정 폴백).
+- 콘텐츠: `src/content.config.ts`의 blog/projects 컬렉션.
+- 부가 페이지: RSS(`/rss.xml`), sitemap, robots.txt, 404, 태그별 목록(`/tags/<tag>/`).
+- `astro build --force`를 쓰는 이유: 콘텐츠 레이어 캐시가 삭제된 글을
+  반영하지 못해 vault에서 내린 글이 로컬 빌드에 남는 문제가 있다.

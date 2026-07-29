@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { readingTime } from "../utils/readingTime";
+
+interface Props {
+    post: CollectionEntry<"blog">;
+    /** Show month-day only (used inside year groups). */
+    shortDate?: boolean;
+}
+
+const { post, shortDate = false } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+const iso = pubDate.toISOString();
+const minutes = readingTime(post.body ?? "");
+---
+
+<li>
+    <h3 class="post-title">
+        <a href={`/blog/${post.id}/`}>{title}</a>
+    </h3>
+    {description && <p class="post-desc">{description}</p>}
+    <div class="post-meta-row">
+        <time datetime={iso}>
+            {shortDate ? iso.slice(5, 10) : iso.slice(0, 10)}
+        </time>
+        <span class="dot" aria-hidden="true">&middot;</span>
+        <span>{minutes}분</span>
+        {
+            tags && tags.length > 0 && (
+                <>
+                    <span class="dot" aria-hidden="true">
+                        &middot;
+                    </span>
+                    <span class="tag-row">
+                        {tags.map((tag) => (
+                            <a class="tag" href={`/tags/${tag}/`}>
+                                {tag}
+                            </a>
+                        ))}
+                    </span>
+                </>
+            )
+        }
+    </div>
+</li>
